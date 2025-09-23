@@ -135,6 +135,7 @@ public class NumberTriangle {
             }
             rows.add(curRow);
 
+
             if (rows.size() > 1) {
                 List<NumberTriangle> prev = rows.get(rows.size() - 2);
                 List<NumberTriangle> curr = rows.get(rows.size() - 1);
