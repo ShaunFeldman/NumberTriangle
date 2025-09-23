@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.*;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,8 +89,16 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        NumberTriangle cur = this;
+        for (int i = 0; i < path.length(); i++) {
+            char ch = path.charAt(i);
+            if (ch == 'l') {
+                cur = cur.left;
+            } else if (ch == 'r') {
+                cur = cur.right;
+            }
+        }
+        return cur.root;
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -110,7 +119,7 @@ public class NumberTriangle {
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
 
-        // TODO define any variables that you want to use to store things
+        List<List<NumberTriangle>> rows = new ArrayList<>();
 
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
@@ -119,15 +128,33 @@ public class NumberTriangle {
         String line = br.readLine();
         while (line != null) {
 
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            String[] parts = line.trim().split("\\s+");
+            List<NumberTriangle> curRow = new ArrayList<>();
+            for (String p : parts) {
+                curRow.add(new NumberTriangle(Integer.parseInt(p)));
+            }
+            rows.add(curRow);
 
-            // TODO process the line
+            if (rows.size() > 1) {
+                List<NumberTriangle> prev = rows.get(rows.size() - 2);
+                List<NumberTriangle> curr = rows.get(rows.size() - 1);
+                for (int j = 0; j < prev.size(); j++) {
+                    prev.get(j).setLeft(curr.get(j));
+                    prev.get(j).setRight(curr.get(j + 1));
+                }
+            }
+
 
             //read the next line
             line = br.readLine();
         }
         br.close();
+
+        if (rows.isEmpty() || rows.get(0).isEmpty()) {
+            throw new IllegalArgumentException("Empty or malformed triangle in file: " + fname);
+        }
+        top = rows.get(0).get(0);
+
         return top;
     }
 
